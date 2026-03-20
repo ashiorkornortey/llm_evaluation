@@ -1,18 +1,17 @@
-import os
-from langchain_openai import ChatOpenAI
+from langchain_anthropic import ChatAnthropic
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from typing import Annotated
 from typing_extensions import TypedDict
 
+# Create the LLM
+llm = ChatAnthropic(model="claude-sonnet-4-20250514")
+
 # Define the agent state
 class State(TypedDict):
     messages: Annotated[list, add_messages]
 
-# Create the LLM
-llm = ChatOpenAI(model="gpt-4o-mini")
-
-# Research summer destinations
+# Step 1: Research destinations
 def research(state: State):
     response = llm.invoke([
         ("system", "You are a travel research assistant. Suggest 3 summer destinations based on the user's request. For each, give a one-line reason why."),
@@ -20,7 +19,7 @@ def research(state: State):
     ])
     return {"messages": [response]}
 
-# Build itinerary
+# Step 2: Build itinerary
 def plan(state: State):
     response = llm.invoke([
         ("system", "You are a travel planner. Based on the destinations just suggested, pick the best one and create a simple 3-day itinerary."),
@@ -43,5 +42,4 @@ result = app.invoke({
     "messages": [("user", "I want a summer beach holiday in Europe, budget friendly")]
 })
 
-# Print the final itinerary
 print(result["messages"][-1].content)
